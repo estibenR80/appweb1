@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNN de figuras geométricas · Explicación modular en Vue</title>
+
+<!-- Vue 3 desde CDN (no requiere instalar nada) -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Punto de montaje de la aplicación Vue -->
+  <div id="app"></div>
+
+  <!-- Datos del ejercicio (separados de la lógica) -->
+  <script src="data.js"></script>
+
+  <!-- Componentes modulares: uno por sección del ejercicio -->
+  <script src="components/AppHeader.js"></script>
+  <script src="components/ModuleNav.js"></script>
+  <script src="components/ModProblema.js"></script>
+  <script src="components/ModDatos.js"></script>
+  <script src="components/ModPorQueCNN.js"></script>
+  <script src="components/ModArquitectura.js"></script>
+  <script src="components/ModEntrenamiento.js"></script>
+  <script src="components/ModResultados.js"></script>
+  <script src="components/ModConclusiones.js"></script>
+
+  <!-- Aplicación raíz: ensambla y orquesta los módulos -->
+  <script src="app.js"></script>
+
+</body>
+</html>
