@@ -1,0 +1,34 @@
+RESULTADOS CNN (desde cero)
+========================================
+Arquitectura: 16x16 -> Conv(6x3x3,ReLU) -> MaxPool2x2 -> Flatten(294) -> Dense(48) -> Dropout(0.25) -> Softmax(5)
+Muestras: 800 (train=640, test=160)
+Epocas: 15, batch=16, lr=0.02
+
+Exactitud prueba      : 0.9125
+Mejor exactitud prueba: 0.9187
+
+Historial (epoca, perdida, acc_train, acc_test):
+  1	1.4871	0.6250	0.5250
+  2	1.0897	0.7906	0.6813
+  3	0.8552	0.8469	0.7688
+  4	0.7207	0.8609	0.7937
+  5	0.6461	0.8875	0.8000
+  6	0.5662	0.9016	0.8187
+  7	0.4980	0.9109	0.8313
+  8	0.4455	0.9234	0.8500
+  9	0.3983	0.9281	0.8812
+  10	0.3831	0.9313	0.8625
+  11	0.3509	0.9297	0.8938
+  12	0.3404	0.9313	0.8938
+  13	0.2818	0.9469	0.9062
+  14	0.2754	0.9531	0.9187
+  15	0.2782	0.9641	0.9125
+
+Matriz de confusion (prueba):
+real\pred |  circ  cuad  tria  rect  cruz
+-----------------------------------------
+  circulo |    29     0     2     0     1
+ cuadrado |     0    27     0     4     0
+ triangul |     2     0    26     0     0
+ rectangu |     0     5     0    35     0
+     cruz |     0     0     0     0    29

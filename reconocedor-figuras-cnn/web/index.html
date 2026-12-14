@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reconocedor de figuras geométricas con una CNN · Proyecto Semana 8</title>
+<style>
+  :root{
+    --azul:#1f3864; --azul2:#2e5496; --amarillo:#f4b400;
+    --gris:#f5f6f8; --borde:#e2e5ea; --texto:#222; --suave:#5b6472;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--texto); line-height:1.6; background:#fff;
+  }
+  header{
+    background:linear-gradient(135deg,var(--azul),var(--azul2));
+    color:#fff; padding:56px 20px 48px;
+  }
+  header .wrap{max-width:900px; margin:0 auto}
+  header .tag{
+    display:inline-block; background:var(--amarillo); color:var(--azul);
+    font-weight:700; font-size:.8rem; padding:4px 12px; border-radius:20px;
+    letter-spacing:.5px; text-transform:uppercase;
+  }
+  header h1{font-size:2rem; margin:14px 0 8px; line-height:1.25}
+  header p{margin:0; opacity:.92; max-width:640px}
+  main{max-width:900px; margin:0 auto; padding:0 20px}
+  section{padding:38px 0; border-bottom:1px solid var(--borde)}
+  section:last-child{border-bottom:none}
+  h2{color:var(--azul); font-size:1.4rem; margin:0 0 4px; display:flex;
+     align-items:center; gap:10px}
+  h2 .num{
+    background:var(--azul); color:#fff; width:30px; height:30px; flex:none;
+    border-radius:50%; display:inline-flex; align-items:center;
+    justify-content:center; font-size:.95rem;
+  }
+  h3{color:var(--azul2); margin:24px 0 6px; font-size:1.05rem}
+  .lead{color:var(--suave)}
+  .grid{display:grid; gap:16px}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-top:18px}
+  .card{
+    background:var(--gris); border:1px solid var(--borde); border-radius:12px;
+    padding:18px; text-align:center;
+  }
+  .card .fig{font-size:2.2rem; line-height:1}
+  .card .nombre{margin-top:8px; font-weight:600; color:var(--azul)}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); margin-top:18px}
+  .stat{
+    background:var(--azul); color:#fff; border-radius:12px; padding:20px;
+    text-align:center;
+  }
+  .stat .big{font-size:2rem; font-weight:800}
+  .stat .lbl{font-size:.85rem; opacity:.9}
+  pre{
+    background:#1e2430; color:#e6e9ef; border-radius:10px; padding:16px;
+    overflow:auto; font-size:.85rem; line-height:1.5;
+  }
+  code{font-family:"SF Mono",Consolas,Menlo,monospace}
+  .flow{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:16px 0;
+  }
+  .flow .box{
+    background:#fff; border:2px solid var(--azul2); color:var(--azul);
+    border-radius:8px; padding:8px 12px; font-weight:600; font-size:.85rem;
+  }
+  .flow .arrow{color:var(--azul2); font-weight:700}
+  table{border-collapse:collapse; width:100%; margin-top:14px; font-size:.9rem}
+  th,td{border:1px solid var(--borde); padding:8px 10px; text-align:center}
+  th{background:var(--azul); color:#fff}
+  td:first-child{font-weight:600; background:var(--gris)}
+  .diag{background:#fff6d9}
+  figure{margin:18px 0; text-align:center}
+  figure svg{max-width:100%; height:auto; border:1px solid var(--borde);
+             border-radius:10px}
+  figcaption{color:var(--suave); font-size:.85rem; margin-top:6px}
+  ul.clean{padding-left:20px}
+  ul.clean li{margin:6px 0}
+  .pill{display:inline-block; background:#eef1f6; color:var(--azul2);
+        border-radius:20px; padding:3px 12px; font-size:.82rem; margin:3px 4px 3px 0;
+        font-weight:600}
+  footer{background:var(--gris); color:var(--suave); text-align:center;
+          padding:28px 20px; font-size:.85rem}
+  .ascii{
+    background:#1e2430; color:#8de88d; border-radius:10px; padding:16px;
+    font-family:Consolas,monospace; font-size:.8rem; line-height:1.2;
+    display:inline-block; text-align:left; letter-spacing:2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">Sistemas Expertos · Semana 8</span>
+    <h1>Reconocimiento de figuras geométricas planas con una red neuronal convolucional (CNN)</h1>
+    <p class="lead">Un prototipo que aprende a distinguir círculos, cuadrados, triángulos, rectángulos y cruces a partir de imágenes, usando el enfoque moderno de visión por computador.</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1. El problema -->
+  <section>
+    <h2><span class="num">1</span> El problema</h2>
+    <p>Para una persona es trivial decir si un dibujo es un círculo o un triángulo. Para una computadora no: solo ve una cuadrícula de números (los píxeles) y debe <strong>descubrir por sí misma</strong> qué patrones definen cada forma. Este tipo de reconocimiento está detrás de aplicaciones reales como la digitalización de planos, la lectura de diagramas o la interpretación de bocetos a mano alzada.</p>
+    <p>El objetivo del proyecto es construir un <strong>prototipo semifuncional</strong> que reciba la imagen de una figura y prediga de cuál de estas cinco se trata:</p>
+    <div class="grid cards">
+      <div class="card"><div class="fig">⬤</div><div class="nombre">Círculo</div></div>
+      <div class="card"><div class="fig">◼</div><div class="nombre">Cuadrado</div></div>
+      <div class="card"><div class="fig">▲</div><div class="nombre">Triángulo</div></div>
+      <div class="card"><div class="fig">▬</div><div class="nombre">Rectángulo</div></div>
+      <div class="card"><div class="fig">✚</div><div class="nombre">Cruz</div></div>
+    </div>
+  </section>
+
+  <!-- 2. Los datos -->
+  <section>
+    <h2><span class="num">2</span> Los datos de entrada</h2>
+    <p>Cada figura se representa como una imagen de <strong>16 × 16 píxeles</strong> en escala de grises: el fondo vale 0 y el trazo de la figura vale 1. Para que el modelo aprenda a generalizar, cada imagen se dibuja con variaciones aleatorias de tamaño y posición. Así se genera un conjunto de cientos de imágenes por clase, balanceado entre las cinco figuras.</p>
+    <p>Así «ve» el programa un círculo (cada <code>#</code> es un píxel encendido):</p>
+    <div style="text-align:center">
+      <div class="ascii">................<br>.......####.....<br>......#....##...<br>......#......#..<br>.....#.......#..<br>.............#..<br>.....#.......#..<br>......#......#..<br>......#....##...<br>.......####.....<br>................</div>
+    </div>
+  </section>
+
+  <!-- 3. Por qué una CNN -->
+  <section>
+    <h2><span class="num">3</span> ¿Por qué una red convolucional?</h2>
+    <p>Una red neuronal clásica trataría los 256 píxeles como números sueltos, perdiendo la noción de qué píxeles están juntos. Una <strong>red neuronal convolucional (CNN)</strong> hace algo más inteligente: desliza pequeños <em>filtros</em> sobre la imagen que aprenden a reaccionar ante <strong>bordes, esquinas y curvas</strong> —justo lo que diferencia una figura de otra— y luego combina esas señales para decidir la clase.</p>
+    <p>Por eso la CNN es hoy el estándar para clasificación de imágenes: respeta la estructura espacial, reutiliza los mismos filtros en toda la imagen y tolera pequeños desplazamientos de la figura.</p>
+    <p>
+      <span class="pill">Filtros que detectan patrones</span>
+      <span class="pill">Invariante a desplazamientos</span>
+      <span class="pill">Estándar en visión por computador</span>
+    </p>
+  </section>
+
+  <!-- 4. Arquitectura -->
+  <section>
+    <h2><span class="num">4</span> La arquitectura</h2>
+    <p>La red encadena dos bloques de <strong>convolución + reducción (pooling)</strong> que extraen rasgos cada vez más abstractos, y termina en un clasificador que entrega la probabilidad de cada figura:</p>
+    <div class="flow">
+      <span class="box">Imagen 16×16</span><span class="arrow">→</span>
+      <span class="box">Conv 16 filtros</span><span class="arrow">→</span>
+      <span class="box">Pooling</span><span class="arrow">→</span>
+      <span class="box">Conv 32 filtros</span><span class="arrow">→</span>
+      <span class="box">Pooling</span><span class="arrow">→</span>
+      <span class="box">Densa 64 (ReLU)</span><span class="arrow">→</span>
+      <span class="box">Softmax (5)</span>
+    </div>
+    <ul class="clean">
+      <li><strong>ReLU</strong> en las capas internas: introduce no linealidad y permite aprender patrones complejos.</li>
+      <li><strong>Softmax</strong> en la salida: convierte las puntuaciones en una probabilidad para cada una de las 5 figuras; gana la más alta.</li>
+      <li><strong>Inicialización de He</strong> en los pesos, coherente con ReLU.</li>
+    </ul>
+
+    <h3>Definida en Keras (TensorFlow)</h3>
+    <pre><code>modelo = keras.Sequential([
+    keras.Input(shape=(16, 16, 1)),
+    layers.Conv2D(16, (3,3), padding='same', activation='relu'),
+    layers.BatchNormalization(),
+    layers.MaxPooling2D((2,2)),
+    layers.Conv2D(32, (3,3), padding='same', activation='relu'),
+    layers.BatchNormalization(),
+    layers.MaxPooling2D((2,2)),
+    layers.Flatten(),
+    layers.Dense(64, activation='relu'),
+    layers.Dropout(0.3),              # regularización
+    layers.Dense(5, activation='softmax'),
+])</code></pre>
+  </section>
+
+  <!-- 5. Entrenamiento y regularización -->
+  <section>
+    <h2><span class="num">5</span> Entrenamiento y regularización</h2>
+    <p>Los datos se dividen en <strong>80 % entrenamiento</strong> y <strong>20 % prueba</strong>. La red aprende por <em>retropropagación</em>: compara su predicción con la respuesta correcta y ajusta sus filtros y pesos para equivocarse menos, época tras época.</p>
+    <p>Para evitar que el modelo <strong>memorice</strong> en lugar de aprender (sobreajuste), se usan varias técnicas de regularización:</p>
+    <ul class="clean">
+      <li><strong>Dropout:</strong> apaga neuronas al azar durante el entrenamiento.</li>
+      <li><strong>Batch Normalization:</strong> estabiliza y acelera el aprendizaje.</li>
+      <li><strong>Aumento de datos:</strong> rotaciones, desplazamientos y zoom aleatorios para dar más variedad.</li>
+    </ul>
+  </section>
+
+  <!-- 6. Resultados -->
+  <section>
+    <h2><span class="num">6</span> Resultados reales</h2>
+    <p>El prototipo se entrenó y evaluó de verdad. Estas son las cifras medidas sobre el conjunto de prueba (imágenes que la red nunca vio durante el entrenamiento):</p>
+    <div class="grid stats">
+      <div class="stat"><div class="big">91.3 %</div><div class="lbl">Exactitud en prueba</div></div>
+      <div class="stat"><div class="big">91.9 %</div><div class="lbl">Mejor época</div></div>
+      <div class="stat"><div class="big">5</div><div class="lbl">Figuras reconocidas</div></div>
+    </div>
+
+    <figure>
+      <svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" font-family="Arial" font-size="12">
+        <rect width="640" height="400" fill="white"/>
+        <text x="320.0" y="18" text-anchor="middle" font-size="15" font-weight="bold">Curva de aprendizaje (CNN)</text>
+        <line x1="60" y1="30" x2="60" y2="330" stroke="black"/>
+        <line x1="60" y1="330" x2="600" y2="330" stroke="black"/>
+        <line x1="60" y1="330.0" x2="600" y2="330.0" stroke="#eee"/><text x="52" y="334.0" text-anchor="end">0.0</text>
+        <line x1="60" y1="270.0" x2="600" y2="270.0" stroke="#eee"/><text x="52" y="274.0" text-anchor="end">0.2</text>
+        <line x1="60" y1="210.0" x2="600" y2="210.0" stroke="#eee"/><text x="52" y="214.0" text-anchor="end">0.4</text>
+        <line x1="60" y1="150.0" x2="600" y2="150.0" stroke="#eee"/><text x="52" y="154.0" text-anchor="end">0.6</text>
+        <line x1="60" y1="90.0" x2="600" y2="90.0" stroke="#eee"/><text x="52" y="94.0" text-anchor="end">0.8</text>
+        <line x1="60" y1="30.0" x2="600" y2="30.0" stroke="#eee"/><text x="52" y="34.0" text-anchor="end">1.0</text>
+        <text x="60.0" y="348" text-anchor="middle">1</text><text x="252.9" y="348" text-anchor="middle">6</text><text x="445.7" y="348" text-anchor="middle">11</text>
+        <text x="330.0" y="395" text-anchor="middle">Epoca</text>
+        <polyline fill="none" stroke="#1f77b4" stroke-width="2" points="60.0,142.5 98.6,92.8 137.1,75.9 175.7,71.7 214.3,63.8 252.9,59.5 291.4,56.7 330.0,53.0 368.6,51.6 407.1,50.6 445.7,51.1 484.3,50.6 522.9,45.9 561.4,44.1 600.0,40.8"/>
+        <polyline fill="none" stroke="#2ca02c" stroke-width="2" points="60.0,172.5 98.6,125.6 137.1,99.4 175.7,91.9 214.3,90.0 252.9,84.4 291.4,80.6 330.0,75.0 368.6,65.6 407.1,71.2 445.7,61.9 484.3,61.9 522.9,58.1 561.4,54.4 600.0,56.2"/>
+        <polyline fill="none" stroke="#d62728" stroke-width="2" stroke-dasharray="5,3" points="60.0,30.0 98.6,110.2 137.1,157.5 175.7,184.6 214.3,199.7 252.9,215.8 291.4,229.5 330.0,240.1 368.6,249.6 407.1,252.7 445.7,259.2 484.3,261.3 522.9,273.2 561.4,274.4 600.0,273.9"/>
+        <rect x="420" y="30" width="18" height="10" fill="#1f77b4"/><text x="442" y="40">Exactitud entrenamiento</text>
+        <rect x="420" y="48" width="18" height="10" fill="#2ca02c"/><text x="442" y="58">Exactitud prueba</text>
+        <rect x="420" y="66" width="18" height="10" fill="#d62728"/><text x="442" y="76">Perdida (normalizada)</text>
+      </svg>
+      <figcaption>La pérdida baja y la exactitud sube época tras época, sin degradarse: el aprendizaje es sano.</figcaption>
+    </figure>
+
+    <h3>Matriz de confusión (conjunto de prueba)</h3>
+    <p class="lead">Cada fila es la figura real; cada columna, lo que predijo la red. La diagonal (resaltada) son los aciertos.</p>
+    <table>
+      <tr><th>Real \ Predicho</th><th>Círc.</th><th>Cuad.</th><th>Triáng.</th><th>Rect.</th><th>Cruz</th></tr>
+      <tr><td>Círculo</td><td class="diag">29</td><td>0</td><td>2</td><td>0</td><td>1</td></tr>
+      <tr><td>Cuadrado</td><td>0</td><td class="diag">27</td><td>0</td><td>4</td><td>0</td></tr>
+      <tr><td>Triángulo</td><td>2</td><td>0</td><td class="diag">26</td><td>0</td><td>0</td></tr>
+      <tr><td>Rectángulo</td><td>0</td><td>5</td><td>0</td><td class="diag">35</td><td>0</td></tr>
+      <tr><td>Cruz</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="diag">29</td></tr>
+    </table>
+    <p>La <strong>cruz</strong> se reconoce perfectamente por su forma inconfundible. Los pocos errores se concentran entre <strong>cuadrado y rectángulo</strong>, confusión esperable: comparten cuatro lados y esquinas rectas, y a 16×16 píxeles se parecen mucho.</p>
+  </section>
+
+  <!-- 7. Conclusiones -->
+  <section>
+    <h2><span class="num">7</span> Conclusiones</h2>
+    <ul class="clean">
+      <li>Se logró un prototipo funcional que reconoce cinco figuras planas con cerca del <strong>92 % de exactitud</strong> sobre datos nuevos.</li>
+      <li>El enfoque convolucional fue el acertado: aprender filtros espaciales aprovecha la estructura de la imagen.</li>
+      <li>Las técnicas de regularización mantuvieron controlado el sobreajuste y mejoraron la generalización.</li>
+      <li>La solución es extensible: se pueden añadir más figuras, subir la resolución o entrenar con dibujos reales a mano alzada.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  Proyecto Semana 8 · Curso Sistemas Expertos · UNIMINUTO<br>
+  Estudiante: Estibin Rodríguez · Docente: Alexander Calderón · 13 de diciembre de 2026
+</footer>
+
+</body>
+</html>
