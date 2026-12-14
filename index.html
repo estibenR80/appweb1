@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>appweb1 · Proyectos</title>
+<style>
+  :root{--azul:#1f3864;--azul2:#2e5496;--amarillo:#f4b400;--gris:#f5f6f8;--borde:#e2e5ea;--suave:#5b6472}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#222;line-height:1.6;background:#fff}
+  header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:52px 20px}
+  header .wrap{max-width:900px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:2rem}
+  header p{margin:0;opacity:.9}
+  main{max-width:900px;margin:0 auto;padding:34px 20px}
+  h2{color:var(--azul);font-size:1.3rem;margin:0 0 16px}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{border:1px solid var(--borde);border-radius:14px;padding:22px;background:#fff;
+        transition:box-shadow .15s,transform .15s;text-decoration:none;color:inherit;display:block}
+  .card:hover{box-shadow:0 8px 24px rgba(31,56,100,.12);transform:translateY(-2px)}
+  .card .ic{font-size:1.9rem}
+  .card h3{margin:10px 0 4px;color:var(--azul)}
+  .card p{margin:0;color:var(--suave);font-size:.9rem}
+  .card .tags{margin-top:12px}
+  .pill{display:inline-block;background:var(--gris);color:var(--azul2);border-radius:20px;
+        padding:2px 10px;font-size:.75rem;margin:2px 4px 2px 0;font-weight:600}
+  .destacado{border-left:4px solid var(--amarillo)}
+  .sub{margin-top:10px;font-size:.85rem}
+  .sub a{color:var(--azul2);font-weight:600;text-decoration:none}
+  .sub a:hover{text-decoration:underline}
+  footer{text-align:center;color:var(--suave);font-size:.85rem;padding:26px 20px;background:var(--gris);margin-top:16px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>appweb1 · Proyectos</h1>
+    <p>Colección de prototipos y demos web.</p>
+  </div>
+</header>
+
+<main>
+  <h2>Proyectos</h2>
+  <div class="grid">
+
+    <a class="card destacado" href="reconocedor-figuras-cnn/web-vue/index.html">
+      <div class="ic">🧠</div>
+      <h3>Reconocedor de figuras (CNN)</h3>
+      <p>Explicación interactiva, en módulos, de una red neuronal convolucional que reconoce figuras geométricas planas.</p>
+      <div class="tags">
+        <span class="pill">Vue 3</span>
+        <span class="pill">CNN</span>
+        <span class="pill">Modular</span>
+      </div>
+      <div class="sub">
+        También disponible:
+        <a href="reconocedor-figuras-cnn/web/index.html">versión HTML simple</a>
+      </div>
+    </a>
+
+    <a class="card" href="retro-consolas/index.html">
+      <div class="ic">🎮</div>
+      <h3>Retro Consolas</h3>
+      <p>Demo publicada previamente.</p>
+    </a>
+
+    <a class="card" href="pronoun-memory-game/index.html">
+      <div class="ic">🧩</div>
+      <h3>Pronoun Memory Game</h3>
+      <p>Juego de memoria para practicar pronombres en inglés.</p>
+    </a>
+
+    <a class="card" href="produtech-app/index.html">
+      <div class="ic">🛠️</div>
+      <h3>ProduTech App</h3>
+      <p>Aplicación web del proyecto ProduTech.</p>
+    </a>
+
+  </div>
+</main>
+
+<footer>
+  appweb1 · Publicado con GitHub Pages
+</footer>
+
+</body>
+</html>
